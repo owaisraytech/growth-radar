@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# Secrets
+.env
+
+# Generated data (rebuilt by `radar generate` / `radar load`)
+data/raw/*
+!data/raw/.gitkeep
+data/db/
+data/state/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Videos and other exports
+exports/

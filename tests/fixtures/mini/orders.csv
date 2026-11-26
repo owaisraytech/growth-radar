@@ -1,0 +1,5 @@
+order_id,date,country,business_unit,product_line,industry,customer_id,order_type,value,units,list_price,net_price,unit_cost,salesperson_id
+O000001,2026-10-05,IE,Process Systems,Control systems & software,Life sciences,C0001,Greenfield project,250000,10,27000,25000,16000,SP001
+O000002,2026-10-12,BE,Field Devices,Valves & actuators,Chemicals,C0002,Maintenance & spares,12000,40,320,300,180,SP002
+O000003,2026-11-02,NL,Test & Safety,Test & measurement,Specialty chemicals,C0003,Maintenance & spares,4500,3,1600,1500,900,SP003
+O000004,2026-11-20,IE,Field Devices,Measurement instruments,Life sciences,C0001,Site expansion,36000,12,3200,3000,1700,SP001

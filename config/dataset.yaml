@@ -1,0 +1,7 @@
+# Synthetic dataset settings. Read by `radar generate` only.
+
+seed: 42                 # same seed -> byte-identical CSVs
+as_of: 2026-11-20        # last day of data (a Friday; orders fall on working days). "Now" in the app is this date, never today.
+months: 36               # history length; sales and plan cover the full months before as_of
+customers: 400
+salespeople: 60

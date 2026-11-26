@@ -1,0 +1,4 @@
+quote_id,date,customer_id,country,product_line,industry,order_type,value,outcome,loss_reason,days_to_follow_up,salesperson_id
+Q000001,2026-09-14,C0001,IE,Control systems & software,Life sciences,Greenfield project,260000,Won,,3,SP001
+Q000002,2026-09-20,C0002,BE,Valves & actuators,Chemicals,Maintenance & spares,15000,Lost,Price,6,SP002
+Q000003,2026-11-10,C0001,IE,Measurement instruments,Life sciences,Site expansion,40000,Open,,,SP001

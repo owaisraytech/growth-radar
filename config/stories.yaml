@@ -1,0 +1,92 @@
+# The six seeded stories the alert agent must find.
+#
+# Used ONLY by the generator (to plant them) and by tests (as the answer key).
+# The app and the detectors never read this file. Tests also move stories to other
+# countries and seeds to prove nothing is hard-coded.
+#
+# Months are YYYY-MM. Percentages are fractions (0.25 = 25%).
+
+stories:
+  - id: S1
+    kind: segment_drop_with_signals
+    title: Ireland life-sciences greenfield orders drop while customers announce US plants
+    detector: run_rate
+    country: IE
+    industry: Life sciences
+    order_type: Greenfield project
+    start_month: 2026-05
+    duration_months: 6          # two quarters
+    drop_pct: 0.65
+    signal_type: New plant
+    signal_region: US
+    signal_customers: 3
+    segment_customers: 15       # IE life-sciences customers, enough volume to see the drop
+    greenfield_opps_per_customer_year: 10
+
+  - id: S2
+    kind: price_up_volume_down
+    title: One product line raises price, loses units in three countries; margin fine, share leaking
+    detector: price_volume_mix
+    product_line: Valves & actuators
+    countries: [DE, FR, IT]
+    start_month: 2026-03
+    price_increase_pct: 0.10
+    volume_drop_pct: 0.30
+    price_loss_share: 0.60      # share of lost quotes that cite price
+    win_rate_drop_pp: 0.15      # quote win rate falls by this many points
+
+  - id: S3
+    kind: silent_decline
+    title: Large-installed-base chemicals customer, maintenance spend falls three quarters running
+    detector: silent_decline
+    country: BE
+    industry: Chemicals
+    installed_base: Large
+    order_type: Maintenance & spares
+    first_decline_quarter: 2026Q1
+    quarters: 3
+    quarterly_drop_pct: 0.30
+    lost_quotes: 0
+    annual_spend_eur: 3000000   # maintenance spend before the decline
+    frame_share: 0.8            # most spares come as monthly frame call-offs
+
+  - id: S4
+    kind: white_space
+    title: Fast-growing specialty-chemicals customer with no installed base, two investment signals, zero quotes
+    detector: white_space
+    country: NL
+    industry: Specialty chemicals
+    installed_base: None
+    signal_types: [Expansion, Funding]
+    signal_months: [2026-06, 2026-09]
+    signal_value_eur: 45000000
+    catalogue_product_line: Test & measurement
+    catalogue_yoy_growth: 0.90  # small catalogue orders grow fast -> lands in "Break in"
+    catalogue_annual_eur: 30000
+    quotes: 0
+
+  - id: S5
+    kind: masked_shortfall
+    title: A country is on plan only because one big project order hides falling repeat business
+    detector: hidden_shortfall
+    country: ES
+    big_order_product_line: Control systems & software
+    big_order_type: Greenfield project
+    big_order_month: 2026-07     # may move one month earlier so the story stays visible
+    big_order_value_eur: auto   # sized so the country lands on plan over the invoice months
+    invoice_months: 4           # the big order is invoiced over this many months
+    repeat_order_type: Maintenance & spares
+    start_month: 2026-04
+    repeat_drop_pct: 0.50
+
+  - id: S6
+    kind: follow_up_drift
+    title: Quote follow-up time in one country drifts from four to eleven days and win rate drops
+    detector: process_drift
+    country: PL
+    start_month: 2026-04
+    end_month: 2026-10
+    follow_up_days_from: 4
+    follow_up_days_to: 11
+    win_rate_from: 0.40
+    win_rate_to: 0.24

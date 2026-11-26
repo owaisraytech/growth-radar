@@ -1,0 +1,5 @@
+month,country,business_unit,product_line,industry,customer_id,order_type,invoiced_value
+2026-10-01,IE,Process Systems,Control systems & software,Life sciences,C0001,Greenfield project,120000
+2026-10-01,BE,Field Devices,Valves & actuators,Chemicals,C0002,Maintenance & spares,12000
+2026-11-01,NL,Test & Safety,Test & measurement,Specialty chemicals,C0003,Maintenance & spares,4500
+2026-11-01,IE,Process Systems,Control systems & software,Life sciences,C0001,Greenfield project,130000
