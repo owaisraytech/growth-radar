@@ -6,6 +6,7 @@ from pathlib import Path
 
 import streamlit as st
 
+from radar import formatting as fmt
 from radar.config import get_settings
 from radar.db import current_db_path, read_meta
 from radar.llm.cache import CachedLLMClient
@@ -81,7 +82,7 @@ def delta(x: float | None, suffix: str) -> str | None:
     """Metric delta text. Uses an ASCII sign: Streamlit colours deltas by a leading '-'."""
     if x is None or x != x:  # None or NaN
         return None
-    return f"{x * 100:+.1f}% {suffix}"
+    return f"{fmt.delta_pct(x)} {suffix}"
 
 
 def coming_soon(when: str, items: list[str]) -> None:

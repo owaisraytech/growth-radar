@@ -10,6 +10,7 @@ import duckdb
 
 from radar.alerts.engine import detect, store
 from radar.alerts.model import Alert
+from radar.brief import build_brief, store_brief
 from radar.ingest.load import LoadResult, load_csv_dir
 from radar.llm.base import LLMClient
 from radar.narrate.alerts import word_alerts
@@ -29,6 +30,7 @@ def refresh(csv_dir: Path, db_dir: Path, llm: LLMClient) -> RefreshResult:
         alerts = detect(con)
         word_alerts(alerts, llm)
         store(con, alerts)
+        store_brief(con, build_brief(con, llm))
         return alerts
 
     result = load_csv_dir(csv_dir, db_dir, post_load=build)

@@ -51,3 +51,8 @@ def count(x: float) -> str:
 
 def days(x: float) -> str:
     return f"{x:.0f} day" if round(x) == 1 else f"{x:.0f} days"
+
+
+def delta_pct(x: float) -> str:
+    """Change shown next to a KPI: +3.2%, -4.1%. ASCII sign, as the live view prints it."""
+    return f"{x * 100:+.1f}%"

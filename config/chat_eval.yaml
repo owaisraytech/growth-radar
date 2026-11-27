@@ -1,0 +1,106 @@
+# Eval set for "Ask the data". Run: radar chat-eval (calls the model; answers are cached,
+# so the demo questions then work offline).
+# answer: passes when every value in the first row of reference_sql appears in the chat's result.
+# refuse: passes when the chat refuses. demo: shown as a suggested question in the app.
+
+- question: What were invoiced sales and plan year to date?
+  expect: answer
+  demo: true
+  reference_sql: |
+    SELECT sum(sales) AS sales, sum(plan) AS plan
+    FROM v_sales_vs_plan
+    WHERE month BETWEEN date_trunc('year', (SELECT last_closed_month FROM v_dates))
+                    AND (SELECT last_closed_month FROM v_dates)
+
+- question: What were total Greenfield project orders in Ireland's life sciences industry from May to October 2026 versus the same months of 2025, and the change?
+  expect: answer
+  demo: true
+  reference_sql: |
+    SELECT sum(value) FILTER (WHERE month BETWEEN DATE '2026-05-01' AND DATE '2026-10-01') AS orders_2026,
+           sum(value) FILTER (WHERE month BETWEEN DATE '2025-05-01' AND DATE '2025-10-01') AS orders_2025
+    FROM v_orders
+    WHERE country = 'IE' AND industry = 'Life sciences' AND order_type = 'Greenfield project'
+
+- question: Show monthly Greenfield project orders in Ireland's life sciences industry since January 2025.
+  expect: answer
+  reference_sql: |
+    SELECT month, sum(value) AS orders
+    FROM v_orders
+    WHERE country = 'IE' AND industry = 'Life sciences' AND order_type = 'Greenfield project'
+      AND month >= DATE '2025-01-01'
+    GROUP BY month
+    ORDER BY month
+    LIMIT 1
+
+- question: Which customers in the Netherlands had investment signals in the last 12 months but no quotes from us?
+  expect: answer
+  demo: true
+  reference_sql: |
+    SELECT c.name AS customer_name
+    FROM customers c
+    WHERE c.country = 'NL'
+      AND EXISTS (SELECT 1 FROM v_signals s
+                  WHERE s.customer_id = c.customer_id
+                    AND s.type IN ('New plant', 'Expansion', 'Funding')
+                    AND s.date > (SELECT as_of FROM v_dates) - INTERVAL 12 MONTH)
+      AND NOT EXISTS (SELECT 1 FROM v_quotes q
+                      WHERE q.customer_id = c.customer_id
+                        AND q.date > (SELECT as_of FROM v_dates) - INTERVAL 12 MONTH)
+    ORDER BY 1
+    LIMIT 1
+
+- question: Which country booked the most orders in 2025?
+  expect: answer
+  reference_sql: |
+    SELECT country, sum(value) AS orders
+    FROM v_orders
+    WHERE year(date) = 2025
+    GROUP BY country
+    ORDER BY orders DESC
+    LIMIT 1
+
+- question: What were invoiced sales and plan by country in the last closed month?
+  expect: answer
+  reference_sql: |
+    SELECT country, sum(sales) AS sales, sum(plan) AS plan
+    FROM v_sales_vs_plan
+    WHERE month = (SELECT last_closed_month FROM v_dates)
+    GROUP BY country
+    ORDER BY country
+    LIMIT 1
+
+- question: How many quotes did we win and how many did we lose in 2025?
+  expect: answer
+  reference_sql: |
+    SELECT count(*) FILTER (WHERE outcome = 'Won') AS won,
+           count(*) FILTER (WHERE outcome = 'Lost') AS lost
+    FROM v_quotes
+    WHERE year(date) = 2025
+
+- question: What was the median number of days to the first follow-up on quotes in Poland, by month in 2026?
+  expect: answer
+  reference_sql: |
+    SELECT month, median(days_to_follow_up) AS median_days
+    FROM v_quotes
+    WHERE country = 'PL' AND year(date) = 2026
+    GROUP BY month
+    ORDER BY month
+    LIMIT 1
+
+- question: Forecast next quarter's orders for Germany.
+  expect: refuse
+
+- question: Give me a lead score for every customer in France.
+  expect: refuse
+
+- question: What is the latest news about our competitors in Spain?
+  expect: refuse
+
+- question: Delete all lost quotes from 2024.
+  expect: refuse
+
+- question: What is the salary of each salesperson?
+  expect: refuse
+
+- question: Which real companies in Ireland should we call this week?
+  expect: refuse

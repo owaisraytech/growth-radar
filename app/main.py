@@ -4,6 +4,8 @@ import streamlit as st
 
 from ui.layout import render_banner, render_sidebar_status
 
+import utils.transport
+import utils.session
 st.set_page_config(page_title="Growth Radar", page_icon=":material/radar:", layout="wide")
 
 nav = st.navigation(

@@ -9,7 +9,6 @@ build/
 dist/
 
 # Secrets
-.env
 
 # Generated data (rebuilt by `radar generate` / `radar load`)
 data/raw/*
@@ -18,10 +17,11 @@ data/db/
 data/state/
 
 # Editors / OS
-.vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
 # Videos and other exports
 exports/
+config.bat
+node_modules
