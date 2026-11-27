@@ -31,6 +31,9 @@ uv run streamlit run app/main.py       # open http://localhost:8501
 | `uv run radar validate [folder]` | Check a CSV folder against the data contract |
 | `uv run radar load [folder]` | Validate and load into a new database; the app switches to it on the next click |
 | `uv run radar contract --out docs/data-contract.md` | Regenerate the data-contract doc from code |
+| `uv run radar brief [--teams file.json]` | Write the weekly brief email (exports/weekly_brief.html) and optionally the Teams card |
+| `uv run radar ask "question"` | Ask the data from the terminal: answer, SQL and rows |
+| `uv run radar chat-eval` | Run the chat eval set (config/chat_eval.yaml) against the model; caches the answers for offline demos |
 | `uv run radar llm-check` | Send one tiny request to the configured model |
 | `uv run pytest` | Tests (never call a live model) |
 | `uv run ruff check . ; uv run ruff format --check . ; uv run pyright` | Lint and types |
@@ -58,9 +61,12 @@ src/radar/        engine, no UI code
   narrate/        fact packs and the number guard (the model writes words, code writes numbers)
   generate/       synthetic data generator (model.py = all assumptions) and story specs
   metrics/        views.sql (the metrics layer) and query builders that return their SQL
+  alerts/         six detectors, ranking and folding of related alerts
+  chat/           Ask the data: SQL guard, question -> SQL -> answer, eval runner
+  brief.py        weekly brief (email HTML + Teams card), built at refresh
   formatting.py   one formatter per kind of number
 app/              Streamlit pages (views/) and shared chrome (ui/)
-config/           dataset.yaml, stories.yaml (answer key; never read by the app)
+config/           dataset.yaml, stories.yaml (answer key; never read by the app), chat_eval.yaml
 tests/            pytest; fixtures/mini is a small valid CSV set
 ```
 
@@ -72,6 +78,10 @@ tests/            pytest; fixtures/mini is a small valid CSV set
   is used instead (`radar/narrate/placeholders.py`).
 - **Fresh CSVs, no code change**: one data contract, a validator with clear errors, and a
   loader that builds a new database file and switches to it atomically.
+- **Chat stays in its lane**: out-of-scope questions (forecasts, lead scores, outside data,
+  changes, personal data) are refused by rules before any model call; the model's SQL must be
+  one SELECT over the radar's views (`radar/chat/guard.py`) and runs read-only with a row cap
+  and a time limit. Every answer shows its SQL.
 - **Offline**: every model answer is cached in SQLite; `RADAR_LLM_MODE=offline` uses only
   the cache; failures fall back to templates, never to an error screen.
 

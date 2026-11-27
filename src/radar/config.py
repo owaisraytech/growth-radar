@@ -45,6 +45,8 @@ class Settings(BaseSettings):
     llm_mode: LLMMode = "auto"
     llm_effort: Effort = "medium"
     llm_timeout_s: float = 60.0
+    # Base URL the brief links back to (the app as people open it).
+    app_url: str = "http://localhost:8501"
 
     openai_api_key: SecretStr | None = Field(
         default=None, validation_alias=AliasChoices("OPENAI_API_KEY", "RADAR_OPENAI_API_KEY")

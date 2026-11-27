@@ -124,3 +124,18 @@ def test_white_space_page(with_generated_data: Generated):
     targets = at.dataframe[0].value
     assert len(targets) >= 1 and targets["installed_base"].isin(["None", "Small"]).all()
     assert s4["keys"]["customer_id"] in set(at.dataframe[1].value["customer_id"])
+
+
+def test_weekly_brief_page_shows_email_and_number_check(with_generated_data: Generated):
+    at = _page("views/weekly_brief.py")
+    assert any(m.value.startswith("**Subject:**") for m in at.markdown)
+    assert len(at.tabs) == 3
+    assert len(at.dataframe) == 1  # number check table
+
+
+def test_ask_page_refuses_a_forecast(with_generated_data: Generated):
+    at = _page("views/ask.py")
+    assert sum(b.label.endswith("?") or "." in b.label for b in at.button) >= 3  # suggestions
+    at.chat_input[0].set_value("Forecast next quarter's orders for Germany.").run()
+    assert not at.exception, at.exception
+    assert any("Forecasts are out of scope" in i.value for i in at.info)

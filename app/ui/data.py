@@ -9,6 +9,8 @@ import duckdb
 import pandas as pd
 import streamlit as st
 
+from radar.brief import Brief, load_brief
+from radar.chat import schema_prompt
 from radar.config import get_settings
 from radar.db import connect_read_only, current_db_path
 from radar.metrics.queries import Dates, Query, read_dates
@@ -69,3 +71,35 @@ def _customer_names(db_path: str) -> dict[str, str]:
 def customer_names() -> dict[str, str]:
     """customer_id -> name, ordered by name."""
     return _customer_names(db_path_or_stop())
+
+
+@st.cache_data(show_spinner=False)
+def _brief(db_path: str) -> Brief | None:
+    cursor = _connection(db_path).cursor()
+    try:
+        return load_brief(cursor)
+    finally:
+        cursor.close()
+
+
+def brief() -> Brief | None:
+    """The weekly brief stored at the last refresh, or None for an older database."""
+    return _brief(db_path_or_stop())
+
+
+@st.cache_data(show_spinner=False)
+def _chat_schema(db_path: str) -> str:
+    cursor = _connection(db_path).cursor()
+    try:
+        return schema_prompt(cursor)
+    finally:
+        cursor.close()
+
+
+def chat_schema() -> str:
+    return _chat_schema(db_path_or_stop())
+
+
+def new_cursor() -> duckdb.DuckDBPyConnection:
+    """A cursor of its own on the current database (close it after use)."""
+    return _connection(db_path_or_stop()).cursor()

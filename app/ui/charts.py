@@ -245,3 +245,71 @@ def white_space(df: pd.DataFrame, labelled: dict[str, str]) -> go.Figure:
         title={"text": "Spend trend, last 12 months vs prior 12", "font": {"color": INK_2}},
     )
     return fig
+
+
+# ---------------------------------------------------------------- chat answers
+_SERIES = (SALES, LAST_YEAR, PLAN)
+_NUMERIC_KINDS = ("money", "count", "number", "days", "percent", "change")
+
+
+def chat_chart(df: pd.DataFrame, kinds: dict[str, str]) -> go.Figure | None:
+    """A simple chart for a chat answer when the shape is obvious, else None.
+
+    Months or dates plus up to three numbers of one kind: lines. One label column plus a
+    number, at most 25 rows: horizontal bars, largest on top.
+    """
+    if len(df) < 2:
+        return None
+    time_cols = [c for c in df.columns if kinds.get(str(c)) in ("month", "date")]
+    text_cols = [c for c in df.columns if kinds.get(str(c)) == "text"]
+    nums = [c for c in df.columns if kinds.get(str(c)) in _NUMERIC_KINDS]
+    if not nums:
+        return None
+    kind = kinds[str(nums[0])]
+    nums = [c for c in nums if kinds[str(c)] == kind][:3]
+    money = kind == "money"
+    pct = kind in ("percent", "change")
+
+    if len(time_cols) == 1 and not text_cols:
+        x = pd.to_datetime(df[time_cols[0]])
+        fig = go.Figure()
+        for col, colour in zip(nums, _SERIES, strict=False):
+            fig.add_trace(
+                go.Scatter(
+                    x=x,
+                    y=df[col],
+                    name=str(col),
+                    mode="lines+markers",
+                    line={"color": colour, "width": 2},
+                    marker={"size": 5},
+                )
+            )
+        _style(fig, height=300, legend=len(nums) > 1)
+        fig.update_xaxes(dtick="M3" if len(df) > 8 else "M1")
+    elif len(text_cols) == 1 and not time_cols and len(df) <= 25:
+        d = df.sort_values(nums[0])
+        fig = go.Figure(
+            go.Bar(
+                x=d[nums[0]],
+                y=d[text_cols[0]].astype(str),
+                orientation="h",
+                marker={"color": SALES},
+                name=str(nums[0]),
+            )
+        )
+        _style(fig, height=max(220, 28 * len(d) + 60), legend=False)
+        fig.update_layout(hovermode="y unified")
+        fig.update_xaxes(
+            tickformat="~s", dtick=None, showgrid=True, gridcolor=GRID, showspikes=False
+        )
+        fig.update_yaxes(tickprefix="", tickformat="", gridcolor=SURFACE, rangemode=None)
+        if money:
+            fig.update_xaxes(tickprefix="€")
+        elif pct:
+            fig.update_xaxes(tickformat=".0%")
+        return fig
+    else:
+        return None
+    if not money:
+        fig.update_yaxes(tickprefix="", tickformat=".0%" if pct else "~s")
+    return fig

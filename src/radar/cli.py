@@ -161,6 +161,85 @@ def refresh(csv_dir: CsvDir = None) -> None:
     )
 
 
+def _open_current():
+    from radar.db import connect_read_only
+
+    db = current_db_path(get_settings().db_dir)
+    if db is None:
+        console.print("No data loaded. Run: radar generate, then radar refresh.", style="red")
+        raise typer.Exit(1)
+    return connect_read_only(db)
+
+
+@app.command()
+def brief(
+    out: Annotated[Path, typer.Option(help="Email HTML file")] = Path("exports/weekly_brief.html"),
+    teams: Annotated[Path | None, typer.Option(help="Also write the Teams card JSON here")] = None,
+) -> None:
+    """Write the weekly brief (built at refresh) as an HTML email, and optionally a Teams card."""
+    from radar.brief import load_brief, render_email, teams_card
+
+    b = load_brief(_open_current())
+    if b is None:
+        console.print("This database has no brief yet. Run: radar refresh", style="red")
+        raise typer.Exit(1)
+    app_url = get_settings().app_url
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(render_email(b, app_url), encoding="utf-8")
+    console.print(b.subject)
+    console.print(f"Wrote {out}")
+    if teams:
+        teams.parent.mkdir(parents=True, exist_ok=True)
+        teams.write_text(json.dumps(teams_card(b, app_url), indent=2), encoding="utf-8")
+        console.print(f"Wrote {teams}")
+
+
+@app.command()
+def ask(question: Annotated[str, typer.Argument(help="Question in plain English")]) -> None:
+    """Ask the data one question; prints the answer, the SQL and the first rows."""
+    from radar.chat import ask as run_ask
+    from radar.llm import get_llm_client
+
+    llm = get_llm_client()
+    answer = run_ask(question, _open_current(), llm)
+    style = {"answered": "green", "refused": "yellow", "failed": "red"}[answer.status]
+    console.print(f"[{answer.status}] {answer.text}", style=style, markup=False, highlight=False)
+    if answer.sql:
+        console.print(answer.sql, markup=False, highlight=False)
+    if answer.table is not None:
+        console.print(answer.table.head(15).to_string(index=False), markup=False)
+    console.print(f"words: {answer.source} | LLM: {llm.describe()}", style="dim")
+
+
+@app.command("chat-eval")
+def chat_eval(
+    file: Annotated[Path | None, typer.Option(help="Eval YAML")] = None,
+) -> None:
+    """Run the chat eval set (calls the model; answers are cached for offline use)."""
+    from radar.chat.evals import load_eval, run_eval
+    from radar.llm import get_llm_client
+
+    llm = get_llm_client()
+    console.print(f"LLM: {llm.describe()}")
+    items = load_eval(file or get_settings().config_dir / "chat_eval.yaml")
+    con = _open_current()
+    results = run_eval(items, con, llm)
+    t = Table("ok", "expect", "got", "question", "note", title="Chat eval")
+    for r in results:
+        t.add_row(
+            "PASS" if r.passed else "FAIL",
+            r.item.expect,
+            r.answer.status,
+            r.item.question,
+            r.note[:60],
+            style=None if r.passed else "red",
+        )
+    console.print(t)
+    passed = sum(r.passed for r in results)
+    console.print(f"{passed}/{len(results)} passed")
+    raise typer.Exit(0 if passed == len(results) else 1)
+
+
 class _Ping(BaseModel):
     reply: str
 
@@ -170,6 +249,8 @@ def llm_check() -> None:
     """Send one tiny request to the configured model and report the result."""
     from radar.llm import LLMRequest, get_llm_client
 
+import utils.transport
+import utils.session
     logging.basicConfig(level=logging.WARNING)
     client = get_llm_client()
     console.print(f"LLM: {client.describe()}")
