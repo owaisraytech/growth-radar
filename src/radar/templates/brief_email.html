@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ b.subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:#f3f4f6;font-family:'Segoe UI',Arial,sans-serif;color:#191919;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3f4f6;">
+<tr><td align="center" style="padding:24px 12px;">
+<table role="presentation" width="640" cellpadding="0" cellspacing="0" style="max-width:640px;width:100%;background:#ffffff;border:1px solid #e3e5e8;border-radius:8px;">
+
+  <tr><td style="padding:10px 24px;background:#FFF4CC;color:#4A3700;font-size:13px;border-bottom:1px solid #E3BE4F;border-radius:8px 8px 0 0;">
+    <strong style="letter-spacing:0.04em;text-transform:uppercase;">Synthetic data</strong> &middot; {{ note }}
+  </td></tr>
+
+  <tr><td style="padding:22px 24px 4px 24px;">
+    <div style="font-size:12px;color:#666666;text-transform:uppercase;letter-spacing:0.06em;">Growth Radar &middot; weekly brief</div>
+    <div style="font-size:22px;font-weight:600;margin-top:4px;">Data as of {{ b.as_of.strftime('%d %b %Y') }}</div>
+  </td></tr>
+
+  <tr><td style="padding:12px 24px 4px 24px;font-size:15px;line-height:1.5;">
+    {% for s in b.summary %}{{ s }} {% endfor %}
+  </td></tr>
+
+  <tr><td style="padding:14px 24px 4px 24px;">
+    <div style="font-size:13px;color:#666666;margin-bottom:6px;">{{ b.period_label }} ({{ b.period_range }}), all customers and products</div>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+      <tr>
+      {% for k in b.kpis %}
+        <td width="25%" valign="top" style="padding:10px;border:1px solid #e3e5e8;">
+          <div style="font-size:12px;color:#666666;">{{ k.label }}</div>
+          <div style="font-size:18px;font-weight:600;margin-top:2px;">{{ k.value }}</div>
+          {% if k.delta %}<div style="font-size:12px;color:#666666;margin-top:2px;">{{ k.delta }}</div>{% endif %}
+        </td>
+      {% endfor %}
+      </tr>
+    </table>
+  </td></tr>
+
+  <tr><td style="padding:20px 24px 0 24px;">
+    <div style="font-size:16px;font-weight:600;">Top {{ b.items|length }} alerts &middot; {{ b.total_at_stake }} a year at stake</div>
+  </td></tr>
+
+  {% for i in b.items %}
+  <tr><td style="padding:10px 24px 0 24px;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #e3e5e8;border-left:4px solid #257de0;">
+      <tr><td style="padding:12px 14px;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+          <td valign="top" style="font-size:15px;font-weight:600;line-height:1.35;">{{ i.rank }}. {{ i.headline }}</td>
+          <td valign="top" align="right" style="white-space:nowrap;padding-left:12px;">
+            <div style="font-size:16px;font-weight:600;">{{ i.at_stake }}</div>
+            <div style="font-size:11px;color:#666666;">at stake per year</div>
+          </td>
+        </tr></table>
+        <div style="font-size:12px;color:#666666;margin-top:3px;">{{ i.detector }} &middot; {{ i.segment_label }}</div>
+        <div style="font-size:14px;line-height:1.45;margin-top:8px;"><strong>Likely cause.</strong> {{ i.cause }}</div>
+        <div style="font-size:14px;line-height:1.45;margin-top:4px;"><strong>Suggested action.</strong> {{ i.action }}</div>
+        <div style="margin-top:8px;font-size:13px;"><a href="{{ app }}/alerts?alert={{ i.alert_id }}" style="color:#257de0;">Open alert {{ i.alert_id }}</a></div>
+      </td></tr>
+    </table>
+  </td></tr>
+  {% endfor %}
+
+  <tr><td style="padding:20px 24px;">
+    <a href="{{ app }}/?period={{ b.period_key }}" style="display:inline-block;background:#257de0;color:#ffffff;text-decoration:none;padding:9px 16px;border-radius:6px;font-size:14px;">Open the live view</a>
+  </td></tr>
+
+  <tr><td style="padding:14px 24px 20px 24px;border-top:1px solid #e3e5e8;font-size:12px;color:#666666;line-height:1.5;">
+    Every figure comes from SQL on the radar database and matches the live view for &ldquo;{{ b.period_label }}&rdquo;.
+    The words around them are written by {{ 'a fixed template' if b.summary_source == 'template' else b.summary_source }}; numbers are filled in by code.
+  </td></tr>
+
+</table>
+</td></tr>
+</table>
+</body>
+</html>

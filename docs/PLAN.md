@@ -6,9 +6,9 @@ Demo path (5 min): live view → story 1 → story 4 on the 2x2 → weekly brief
 ## Done when (from the brief)
 
 - [x] All 6 stories in the top 10 alerts, at most 4 noise alerts in the top 10 (tested on 4 seeds + moved stories)
-- [ ] Every number in the brief matches the live view exactly
+- [x] Every number in the brief matches the live view exactly (tested; brief has a Number check tab)
 - [x] A regenerated CSV set refreshes the whole app in under 5 minutes (about 10 s with live wording)
-- [ ] Chat shows its query for every answer and refuses at least 3 out-of-scope questions
+- [x] Chat shows its query for every answer and refuses at least 3 out-of-scope questions (6 in the eval set; 14/14 live)
 - [ ] Runs offline; recorded backup video; 5-minute demo path rehearsed
 
 ## Schedule
@@ -18,7 +18,7 @@ Demo path (5 min): live view → story 1 → story 4 on the 2x2 → weekly brief
 | 1 | Thu 26 | Repo, uv, CI, data contract + validator + loader, story config, LLM interface + cache + offline mode, number guard, Streamlit shell with banner, Docker | **Done** |
 | 2 | Fri 27 | Generator (baseline + 6 stories + answer key), metrics views, live view with filters, Show SQL, Rows page, `radar refresh` | **Done** |
 | 3 | Sat 28 | 6 detectors, scoring, dedupe, alert cards, LLM wording with guard, 2x2 white space; ranking test on 5 seeds + moved stories | **Done** |
-| 4 | Sun 29 AM | Weekly brief (email + Teams card), chat (text to SQL, SQL guard, eval set) | |
+| 4 | Sun 29 AM | Weekly brief (email + Teams card), chat (text to SQL, SQL guard, eval set) | **Done** (Sat 28) |
 | 5 | Sun 29 PM | Offline run, timing, polish, demo script, 3 rehearsals, backup video, tag `v1.0-demo`, freeze | |
 
 Cut order if late: Teams card → Azure deploy → live chat (keep 3 rehearsed questions cached).
@@ -46,6 +46,9 @@ Never cut: synthetic label, Show SQL, ranking test, offline mode.
 | D17 | Orders-falling alerts need the order COUNT to at least halve (Poisson p < 0.05) and both halves of the period to fall | Lumpy project values alone created false alarms |
 | D18 | Price is measured like for like (revenue per euro of standard cost) | Average price per unit moves with product mix |
 | D19 | Alerts that are facets of a better explanation are folded into it (spares drop in a hidden-shortfall country, a segment drop explained by one declining customer, a country-wide project drop where the win rate collapsed) | One problem, one card |
+| D20 | Brief KPIs = live view "Year to date", no filters; brief is built at refresh and stored with the alerts | One source for both, so numbers match by construction |
+| D21 | Chat refuses forecasts, lead scores, outside data, data changes and personal data by rule, before the model | Refusals work offline and cannot be talked around |
+| D22 | Chat SQL is checked by sqlglot (one SELECT, radar views only, no current_date) and runs read-only, max 500 rows, 15 s | Defence in depth on top of the read-only connection |
 | D16 | Plan = expected sales from the generator's own model plus a yearly stretch of about 1% | Sales run a few percent around plan in normal months, as in real life |
 
 ## Later stages (after the demo)
